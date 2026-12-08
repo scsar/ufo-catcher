@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>하시와타시 캐처</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap"
+    />
+    <style>
+      /* VOICE 놀이
+   IDEA 일본 오락실 크레인 기계 앞에 서 있는 화면
+   PICTURE 실시간 3D 기계
+   COLOUR 짙은 청록 매장, 분홍 캐비닛, 크림 조작판, 노랑·파랑·빨강 버튼
+   TYPE Black Han Sans + IBM Plex Sans KR
+   LAYOUT 위는 기계, 아래는 조작판. 폰에서는 조작판이 두 줄 */
+      :root {
+        color-scheme: light;
+        --ink: #26343b;
+        --pink: #f0437a;
+        --pan: #fff3d6;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        background: #10262b;
+        color: var(--ink);
+        font:
+          16px/1.5 'IBM Plex Sans KR',
+          'Apple SD Gothic Neo',
+          'Malgun Gothic',
+          sans-serif;
+        overflow: hidden;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button {
+        font: inherit;
+        font-weight: 600;
+        color: inherit;
+        cursor: pointer;
+        border: 0;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #2f6df0;
+        outline-offset: 2px;
+      }
+      #stage {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+      }
+      #c {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: grab;
+        opacity: 0;
+        transition: opacity 0.4s;
+      }
+      .ready #c {
+        opacity: 1;
+      }
+      .views,
+      .tog {
+        position: absolute;
+        top: 10px;
+        display: flex;
+        gap: 4px;
+      }
+      .views {
+        left: 10px;
+      }
+      .tog {
+        right: 10px;
+      }
+      .views button,
+      .tog button {
+        min-height: 44px;
+        padding: 0 13px;
+        border-radius: 8px;
+        background: #10262be0;
+        color: #fff;
+        font-size: 14px;
+      }
+      [aria-pressed='true'] {
+        background: #fff !important;
+        color: var(--ink) !important;
+      }
+      .deck {
+        background: var(--pan);
+        border-top: 8px solid var(--pink);
+        padding: 12px max(16px, calc(50% - 560px)) 14px;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 8px 28px;
+        align-items: center;
+      }
+      #led {
+        grid-column: 1/-1;
+        background: #24090f;
+        color: #ffb3a0;
+        border-radius: 6px;
+        padding: 7px 14px;
+        text-align: center;
+        font-weight: 600;
+        min-height: 38px;
+      }
+      .coins {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .coins button,
+      .act {
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: 8px;
+        background: var(--ink);
+        color: #fff;
+        white-space: nowrap;
+      }
+      .coins #staff,
+      .coins #practice {
+        background: #fff;
+        color: var(--ink);
+        box-shadow: inset 0 0 0 2px var(--ink);
+      }
+      .coins #practice {
+        background: var(--ink);
+        color: #fff;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .btns {
+        display: flex;
+        justify-content: center;
+        gap: 22px;
+      }
+      .btns div {
+        text-align: center;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .btns kbd {
+        display: block;
+        margin-top: 3px;
+        color: #5c5a50;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.4;
+      }
+      .big {
+        display: block;
+        width: 78px;
+        height: 78px;
+        margin: 0 auto 10px;
+        border-radius: 50%;
+        font:
+          36px/1 'Black Han Sans',
+          sans-serif;
+        color: #fff;
+        background: var(--k);
+        border: 5px solid #fff;
+        box-shadow:
+          0 7px 0 var(--d),
+          0 9px 8px #0004;
+        touch-action: none;
+        filter: saturate(0.5) brightness(0.85);
+      }
+      .big.on {
+        filter: none;
+      }
+      .big.on:not(.dn) {
+        animation: gl 1s infinite alternate;
+      }
+      .big.dn {
+        transform: translateY(6px);
+        box-shadow: 0 1px 0 var(--d);
+      }
+      @keyframes gl {
+        to {
+          box-shadow:
+            0 7px 0 var(--d),
+            0 0 0 7px color-mix(in srgb, var(--k) 45%, transparent);
+        }
+      }
+      dl {
+        display: grid;
+        grid-template-columns: auto auto;
+        gap: 0 14px;
+        margin: 0;
+        font-size: 14px;
+      }
+      dt {
+        color: #5c5a50;
+      }
+      dd {
+        margin: 0;
+        text-align: right;
+        font-weight: 600;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      dialog {
+        border: 0;
+        border-top: 8px solid var(--pink);
+        border-radius: 12px;
+        padding: 22px;
+        width: min(420px, calc(100vw - 32px));
+        color: var(--ink);
+        background: #fff;
+      }
+      dialog::backdrop {
+        background: #10262ba8;
+      }
+      dialog h2 {
+        font:
+          400 28px/1.15 'Black Han Sans',
+          sans-serif;
+        margin: 0 0 8px;
+      }
+      dialog p {
+        margin: 0 0 14px;
+      }
+      .col {
+        display: grid;
+        gap: 8px;
+      }
+      .col .alt {
+        background: #fff;
+        color: var(--ink);
+        box-shadow: inset 0 0 0 2px #26343b55;
+      }
+      label {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      label input {
+        grid-column: 1/-1;
+        width: 100%;
+        height: 32px;
+        accent-color: var(--pink);
+      }
+      label output {
+        font-weight: 400;
+      }
+      #cfg {
+        width: min(520px, calc(100vw - 32px));
+      }
+      .practice-settings {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 16px;
+        border: 0;
+        padding: 0;
+        margin: 0 0 8px;
+      }
+      .practice-settings legend {
+        padding: 0;
+        margin-bottom: 6px;
+        font-weight: 600;
+      }
+      .practice-settings label {
+        grid-template-columns: 1fr auto;
+        gap: 3px 8px;
+      }
+      .practice-settings label input[type='number'],
+      .practice-settings select {
+        padding: 4px 8px;
+        border: 1px solid #8e9698;
+        border-radius: 6px;
+        font: inherit;
+      }
+      .practice-settings small {
+        font-size: 12px;
+        color: #5c5a50;
+        font-weight: 400;
+      }
+      #cfg-error {
+        color: #9b233a;
+        margin: 0 0 8px;
+      }
+      #cfg-error:empty {
+        margin: 0;
+      }
+      @media (max-width: 640px) {
+        .deck {
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: 8px 14px;
+          padding: 8px 16px 12px;
+        }
+        .btns {
+          grid-row: 2;
+          grid-column: 1/-1;
+        }
+        .big {
+          width: 70px;
+          height: 70px;
+        }
+        .coins button {
+          padding: 0 10px;
+          font-size: 14px;
+        }
+        dl {
+          font-size: 13px;
+        }
+        .views button,
+        .tog button {
+          padding: 0 10px;
+        }
+      }
+      @media (max-height: 560px) {
+        .big {
+          width: 56px;
+          height: 56px;
+          margin-bottom: 8px;
+        }
+        .deck {
+          padding-block: 6px;
+        }
+        #led {
+          padding-block: 2px;
+          min-height: 28px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .big.on:not(.dn) {
+          animation: none;
+          box-shadow:
+            0 7px 0 var(--d),
+            0 0 0 6px color-mix(in srgb, var(--k) 45%, transparent);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="stage">
+      <canvas id="c" aria-label="크레인 기계. 끌어서 둘러보기"></canvas>
+      <div class="views" role="group" aria-label="보는 위치">
+        <button data-v="left">왼쪽</button><button data-v="front">정면</button><button data-v="right">오른쪽</button
+        ><button id="near" aria-pressed="false">가까이</button>
+      </div>
+      <div class="tog"><button id="snd">소리</button><button id="mus">음악</button></div>
+    </main>
+    <section class="deck" aria-label="조작판">
+      <div id="led" role="status">기계를 켜는 중</div>
+      <div class="coins">
+        <button id="c100">100엔 1판</button><button id="c500">500엔 6판</button><button id="staff">직원 호출</button>
+        <button id="practice" type="button" aria-haspopup="dialog">연습 설정</button>
+      </div>
+      <div class="btns">
+        <div>
+          <button class="big" id="b1" style="--k: #f5a800; --d: #a87000" aria-label="1번 오른쪽 이동">1</button>
+          오른쪽 <kbd>1 / →</kbd>
+        </div>
+        <div>
+          <button class="big" id="b2" style="--k: #2f6df0; --d: #1a429c" aria-label="2번 안쪽 이동">2</button>
+          안쪽 <kbd>2 / ↑</kbd>
+        </div>
+        <div>
+          <button class="big" id="b3" style="--k: #e0322b; --d: #901813" aria-label="3번 하강 정지">3</button>
+          하강 정지 <kbd>3 / Space</kbd>
+        </div>
+      </div>
+      <dl>
+        <dt>남은 판</dt>
+        <dd id="cr">0</dd>
+        <dt>지갑</dt>
+        <dd id="wal"></dd>
+        <dt>쓴 돈</dt>
+        <dd id="sp"></dd>
+        <dt>이 경품</dt>
+        <dd id="pl"></dd>
+        <dt>뽑은 경품</dt>
+        <dd id="got"></dd>
+      </dl>
+    </section>
+    <dialog id="help">
+      <h2>직원</h2>
+      <p id="say" aria-live="polite"></p>
+      <div class="col">
+        <button class="act" id="r0">처음 위치로 돌려주세요</button><button class="act" id="r1">뽑기 쉽게 옮겨주세요</button
+        ><button class="act" id="r2">다른 경품으로 바꿔주세요</button><button class="act alt" data-x>괜찮아요</button>
+      </div>
+    </dialog>
+    <dialog id="cfg">
+      <h2>연습 설정</h2>
+      <p><strong id="cfg-prize"></strong> · 적용하면 이 경품의 설정을 저장하고 처음 위치로 돌려요.</p>
+      <form id="cfg-form">
+        <fieldset class="practice-settings">
+          <legend>배치 치수</legend>
+          <label>봉 안쪽 간격 <small id="range-gap"></small><input id="s-gap" type="number" step="1" required /></label>
+          <label>상자 가로 <small id="range-width"></small><input id="s-width" type="number" step="1" required /></label>
+          <label>상자 높이 <small id="range-height"></small><input id="s-height" type="number" step="1" required /></label>
+          <label>상자 앞뒤 길이 <small id="range-length"></small><input id="s-length" type="number" step="1" required /></label>
+        </fieldset>
+        <fieldset class="practice-settings">
+          <legend>집게 조절</legend>
+          <label>집게 힘 <output id="o-power"></output><input id="s-power" type="range" min="1" max="5" /></label>
+          <label>힘 미세 조정 <small id="range-powerTrim"></small><input id="s-powerTrim" type="number" step="1" required /></label>
+          <label>집게 벌림 <output id="o-open"></output><input id="s-open" type="range" min="28" max="40" step="2" /></label>
+          <label>하강 깊이 <output id="o-depth"></output><input id="s-depth" type="range" min="1" max="5" /></label>
+          <label>끝팁 폭 <select id="s-tip-width"></select></label>
+        </fieldset>
+        <p id="cfg-error" role="status"></p>
+        <div class="col">
+          <button class="act" type="submit">적용하고 닫기</button>
+          <button class="act alt" id="dflt" type="button">추천값으로</button>
+          <button class="act alt" type="button" data-x>취소</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="money">
+      <h2>동전이 모자라요</h2>
+      <p>가상의 돈이라 얼마든지 바꿀 수 있어요. 쓴 돈은 계속 기록됩니다.</p>
+      <div class="col"><button class="act" id="ex">3,000엔 환전하기</button><button class="act alt" data-x>그만하기</button></div>
+    </dialog>
+    <dialog id="winbox">
+      <h2 id="wn"></h2>
+      <p id="wt"></p>
+      <div class="col"><button class="act" data-x>경품 챙기고 다음 판</button></div>
+    </dialog>
+    <script src="app.js"></script>
+  </body>
+</html>
