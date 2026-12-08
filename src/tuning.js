@@ -54,15 +54,15 @@ export const PRIZES = [
   { id: 'rabbit', name: '달토끼 피규어', w: 1.4, h: 1.0, l: 2.3, mass: 0.34, grip: 1.02, com: [0, -0.04, 0.03], yawBias: 0 },
   { id: 'robot', name: '심해 탐사 로봇', w: 1.55, h: 1.02, l: 2.6, mass: 0.48, grip: 1.7, com: [0.05, -0.06, -0.06], practice: { power: 2, tipWidth: 20 }, yawBias: 4 },
   { id: 'snack', name: '왕 감자칩 상자', w: 1.5, h: 0.85, l: 2.2, mass: 0.24, grip: 0.7, com: [0, 0, 0], practice: { power: 4 }, yawBias: 0 },
-  { id: 'figure', name: '구름 기사 피규어', w: 1.6, h: 2.8, l: 2.2, mass: 0.9, grip: 1.0, com: [0, -0.3, 0], yawBias: -3 },
+  { id: 'figure', name: '구름 기사 피규어', w: 1.6, h: 2.8, l: 2.2, mass: 0.9, grip: 1.0, com: [0, -0.3, 0], yawBias: -3, startPose: { yaw: 85, z: 0.1 } },
   { id: 'bread', name: '메론빵 강아지', w: 1.7, h: 1.2, l: 2.0, mass: 0.3, grip: 1.0, com: [0, 0, 0], yawBias: 6 },
   { id: 'frog', name: '비옷 찹쌀개구리', w: 1.3, h: 1.3, l: 1.9, mass: 0.28, grip: 1.0, com: [0, -0.05, 0], yawBias: 0 },
   { id: 'cat', name: '식빵 낮잠고양이', w: 2.0, h: 0.95, l: 2.4, mass: 0.3, grip: 1.0, com: [0.05, 0, 0], yawBias: -5 },
-  { id: 'penguin', name: '요리사 펭귄', w: 1.4, h: 2.2, l: 1.8, mass: 0.6, grip: 1.0, com: [0, -0.2, 0], yawBias: 2 },
+  { id: 'penguin', name: '요리사 펭귄', w: 1.4, h: 1.1, l: 1.8, mass: 0.6, grip: 1.0, com: [0, -0.2, 0], yawBias: 2 },
   { id: 'dino', name: '딸기옷 아기공룡', w: 1.5, h: 1.1, l: 3.0, mass: 0.45, grip: 1.0, com: [0, 0, 0.1], yawBias: 8 },
   { id: 'ghost', name: '마시멜로 유령', w: 1.2, h: 0.9, l: 2.0, mass: 0.18, grip: 1.0, com: [0, 0, 0], yawBias: 0 },
-  { id: 'hamster', name: '우주 햄스터', w: 1.6, h: 1.6, l: 2.1, mass: 0.4, grip: 1.0, com: [0, -0.1, 0], yawBias: -7 },
-  { id: 'bear', name: '푸딩 곰', w: 1.8, h: 1.4, l: 2.6, mass: 0.55, grip: 1.0, com: [0, -0.1, 0], yawBias: 3 },
+  { id: 'hamster', name: '우주 햄스터', w: 1.6, h: 1.2, l: 2.1, mass: 0.4, grip: 1.0, com: [0, -0.1, 0], yawBias: -7 },
+  { id: 'bear', name: '푸딩 곰', w: 1.8, h: 1.1, l: 2.6, mass: 0.55, grip: 1.0, com: [0, -0.1, 0], yawBias: 3 },
 ].map(prizeSpec);
 
 export const BAR_R = 0.11;
@@ -75,8 +75,9 @@ export function outerLayout(halfSpan) {
   const run = (a * a - OUTER_RISE * OUTER_RISE) / (2 * a); // 1-2번 봉 중심 수평 거리
   return { outerZ: halfSpan + run, slot: Math.hypot(run, OUTER_RISE) - 2 * BAR_R };
 }
-// 바깥(1·4번) 봉이 안쪽(2·3번) 봉보다 높은 정도(5cm, 가정값)
+// 안쪽 봉 대비 1번(앞)과 4번(뒤) 봉의 높이 차(가정값)
 export const OUTER_RISE = 0.5;
+export const REAR_OUTER_RISE = 0.3;
 
 // 비어 있는 값을 상자 크기로 채움. gap: 가장 좁은 면 + GAP_MARGIN(실기처럼 세워야만 빠짐), 흔들림 비율은 가정값
 export function prizeSpec(p) {

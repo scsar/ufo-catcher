@@ -304,29 +304,48 @@
         margin: 0;
       }
       @media (max-width: 640px) {
+        body {
+          height: 100dvh;
+        }
         .deck {
           grid-template-columns: minmax(0, 1fr) auto;
-          gap: 8px 14px;
-          padding: 8px 16px 12px;
+          gap: 6px 10px;
+          border-top-width: 6px;
+          padding: 6px 12px 10px;
+        }
+        #led {
+          min-height: 32px;
+          padding: 4px 8px;
+          font-size: 14px;
         }
         .btns {
           grid-row: 2;
           grid-column: 1/-1;
         }
         .big {
-          width: 70px;
-          height: 70px;
+          width: 64px;
+          height: 64px;
+          margin-bottom: 8px;
         }
         .coins button {
-          padding: 0 10px;
-          font-size: 14px;
+          padding: 0 4px;
+          font-size: 13px;
         }
         dl {
           font-size: 13px;
+          line-height: 1.35;
         }
         .views button,
         .tog button {
-          padding: 0 10px;
+          min-width: 44px;
+          padding: 0 7px;
+          font-size: 13px;
+          white-space: nowrap;
+        }
+      }
+      @media (max-width: 640px) and (pointer: coarse) {
+        .btns kbd {
+          display: none;
         }
       }
       @media (max-height: 560px) {

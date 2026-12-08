@@ -2,7 +2,7 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import {
   POWER, FADE, MIN_GRIP, OPEN_TORQUE, ARM_SPEED, ARM, FRICTION, CRANE, SWAY, PRIZES, DEFAULTS,
-  MAX_POWER_TRIM, MM_PER_UNIT, practiceDefaults, practiceGeometryError, tipWidthMm, TAB, outerLayout, OUTER_RISE, BAR_R, FIELD_DEPTH,
+  MAX_POWER_TRIM, MM_PER_UNIT, practiceDefaults, practiceGeometryError, tipWidthMm, TAB, outerLayout, OUTER_RISE, REAR_OUTER_RISE, BAR_R, FIELD_DEPTH,
 } from './tuning.js';
 export { ARM, PRIZES, DEFAULTS };
 export const DT = 1 / 240;
@@ -91,6 +91,9 @@ export class Sim {
         true,
       );
       j.setContactsEnabled(false);
+      const closedLimit = (-5 * Math.PI) / 180;
+      const openLimit = Math.PI / 4;
+      j.setLimits(s === 1 ? closedLimit : -openLimit, s === 1 ? openLimit : -closedLimit);
       return { s, b, tip };
     });
   }
@@ -151,7 +154,7 @@ export class Sim {
         .setRotation({ x: 0, y: 0, z: Math.SQRT1_2, w: Math.SQRT1_2 })
         .setFriction(friction),
     );
-    const { halfSpan, outerZ, outerY } = this.bridgeLayout();
+    const { halfSpan, outerZ, outerY, rearOuterY } = this.bridgeLayout();
     const endHalf = (FIELD.x - BRIDGE.sleeveEnd) / 2;
     this.bars = [halfSpan, -halfSpan].map((z) => rail(0, 0, z, BRIDGE.sleeveEnd, BAR_R, FRICTION.SILICONE));
     this.bridgeColliders = [...this.bars];
@@ -161,18 +164,22 @@ export class Sim {
       }
     }
     // 1번(창가), 4번(장식장) 쇠봉
-    this.outerBars = [outerZ, -outerZ].map((z) => rail(0, outerY, z, FIELD.x, BAR_R, FRICTION.BAR));
+    this.outerBars = [
+      rail(0, outerY, outerZ, FIELD.x, BAR_R, FRICTION.BAR),
+      rail(0, rearOuterY, -outerZ, FIELD.x, BAR_R, FRICTION.BAR),
+    ];
     this.bridgeColliders.push(...this.outerBars);
   }
   bridgeLayout() {
     const halfSpan = this.barGap() / 2 + BAR_R;
-    return { halfSpan, outerZ: outerLayout(halfSpan).outerZ, outerY: OUTER_RISE };
+    return { halfSpan, outerZ: outerLayout(halfSpan).outerZ, outerY: OUTER_RISE, rearOuterY: REAR_OUTER_RISE };
   }
   // assist: 직원이 뒤쪽을 봉 사이로 떨어뜨리기 직전까지 앞으로 당겨 놓음
   place(assist = false) {
-    const p = this.prize,
-      yaw = assist ? 0.12 : 0,
-      z = assist ? (p.l - this.barGap()) / 2 - 0.12 : 0;
+    const p = this.prize;
+    const startPose = this.set.gap === 0 && practiceGeometryError(this.set.geometry) ? p.startPose : undefined;
+    const yaw = assist ? 0.12 : ((startPose?.yaw ?? 0) * Math.PI) / 180;
+    const z = assist ? (p.l - this.barGap()) / 2 - 0.12 : (startPose?.z ?? 0);
     this.box.setTranslation({ x: 0, y: BAR_R + p.h / 2 + 0.03, z }, true);
     this.box.setRotation({ x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) }, true);
     this.box.setLinvel({ x: 0, y: 0, z: 0 }, true);

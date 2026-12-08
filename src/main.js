@@ -166,9 +166,10 @@ const outerBars = bars.map(() => {
   return group;
 });
 function placeBars() {
-  const { halfSpan, outerZ, outerY } = sim.bridgeLayout();
+  const { halfSpan, outerZ, outerY, rearOuterY } = sim.bridgeLayout();
   bars.forEach((bar, i) => { bar.position.z = i ? -halfSpan : halfSpan; });
-  outerBars.forEach((bar, i) => bar.position.set(0, outerY, i ? -outerZ : outerZ));
+  outerBars[0].position.set(0, outerY, outerZ);
+  outerBars[1].position.set(0, rearOuterY, -outerZ);
 }
 // 크레인
 const gantry = sceneGroup(), trolley = sceneGroup(), head = sceneGroup(), arms = [sceneGroup(), sceneGroup()];
