@@ -13,6 +13,8 @@ import { SWAY } from '../src/tuning.js';
 
 // Physics checks need repeatable descents; the in-game random yaw stays on.
 SWAY.YAW_ERR = 0;
+SWAY.YAW_BIAS = 0;
+for (const prize of PRIZES) prize.yawBias = 0;
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const run = promisify(execFile);

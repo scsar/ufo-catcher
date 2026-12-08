@@ -85,9 +85,12 @@ async function verifyDesktop(phase) {
     localStorage.setItem('hashiwatashi-1', JSON.stringify({ prize: 1, wallet: 2100, set: { gap: 0.10, power: 5, tipWidth: 30 } }));
     return JSON.stringify({ checks });
   }
-  function nextPrize() {
-    $('staff').click();
-    $('r2').click();
+  // The next prize is random, so keep switching until the expected one comes up.
+  function nextPrize(id) {
+    do {
+      $('staff').click();
+      $('r2').click();
+    } while (game.sim.prize.id !== id);
   }
   function checkPreset(id, gap, width, power, tipWidth) {
     open();
@@ -99,7 +102,7 @@ async function verifyDesktop(phase) {
   }
   if (phase === 'profiles' || phase === 'profile-reload') {
     if (dialog.open) cancel();
-    nextPrize();
+    nextPrize('robot');
     if (phase === 'profiles') {
       checkPreset('robot', 107, 155, 2, 20);
       fill({ gap: 205, width: 175, power: 5, 'tip-width': 30 });
@@ -109,14 +112,14 @@ async function verifyDesktop(phase) {
     $('dflt').click();
     check(input('gap').valueAsNumber === 107 && input('width').valueAsNumber === 155 && input('power').valueAsNumber === 2 && input('tip-width').value === '20', 'reset loads only the current prize recommendation');
     cancel();
-    nextPrize();
+    nextPrize('snack');
     checkPreset('snack', 90, 150, 4, 30);
     check(!Object.hasOwn(game.S.prizeSettings, 'snack'), 'visiting a recommendation does not save an override');
     cancel();
-    nextPrize();
+    nextPrize('figure');
     checkPreset('figure', 165, 160, 3, 30);
     cancel();
-    nextPrize();
+    nextPrize('rabbit');
     checkPreset('rabbit', 190, 160, 3, 20);
     check(input('powerTrim').valueAsNumber === 15 && input('height').valueAsNumber === 90 && input('length').valueAsNumber === 260, 'rabbit restores its own full settings');
     cancel();
@@ -128,7 +131,7 @@ async function verifyDesktop(phase) {
     const saved = JSON.parse(localStorage.getItem('hashiwatashi-1'));
     check(!Object.hasOwn(saved, 'set') && saved.prizeSettings.robot.power === 5, 'migration persists in the per-prize storage format');
     cancel();
-    nextPrize();
+    nextPrize('snack');
     checkPreset('snack', 90, 150, 4, 30);
     cancel();
     return JSON.stringify({ checks });

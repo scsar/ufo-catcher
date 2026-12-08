@@ -64,8 +64,8 @@ R.shadowMap.type = THREE.PCFShadowMap;
 R.toneMapping = THREE.NeutralToneMapping;
 R.toneMappingExposure = 0.95;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#10262b');
-scene.fog = new THREE.Fog('#10262b', 32, 62);
+scene.background = new THREE.Color('#140f22');
+scene.fog = new THREE.Fog('#140f22', 26, 58);
 scene.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.5;
 const cam = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
@@ -97,12 +97,40 @@ const sign = tex(1536, 160, (g, w, h) => {
   g.fillText('하시와타시 캐처', w / 2, h / 2);
 });
 add(new THREE.PlaneGeometry(7.70, 0.64), new THREE.MeshBasicMaterial({ map: sign }), 0, 11.60, Z + 0.347, scene, false);
-add(new THREE.PlaneGeometry(120, 120), std('#243538', { roughness: 0.44 }), 0, -7.77, 0, scene, false).rotation.x = -Math.PI / 2;
-for (const x of [-18, -9, 9, 18]) {
-  add(B(7.3, 16.3, 5.2), std('#526068', { roughness: 0.6 }), x, 0.4, -14, scene, false);
-  add(B(6.6, 8.3, 0.2), std('#224144'), x, 3.1, -11.37, scene, false);
-  add(B(6.5, 0.08, 0.12), new THREE.MeshBasicMaterial({ color: '#637b75' }), x, 7.3, -11.26, scene, false);
-}
+// 오락실 바닥: 어두운 카펫에 네온 무늬
+const carpet = tex(512, 512, (g, w, h) => {
+  g.fillStyle = '#1c1530';
+  g.fillRect(0, 0, w, h);
+  g.lineWidth = 6;
+  for (const [c, x, y, r] of [['#3fd0c9', 90, 110, 46], ['#e0559a', 330, 200, 34], ['#f2c14e', 200, 400, 40], ['#6f7bff', 430, 450, 28]]) {
+    g.strokeStyle = c;
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.stroke();
+  }
+  g.fillStyle = '#4a3d6e';
+  for (let i = 0; i < 260; i++) g.fillRect((i * 97) % w, (i * 53) % h, 4, 4);
+});
+carpet.wrapS = carpet.wrapT = THREE.RepeatWrapping;
+carpet.repeat.set(14, 14);
+add(new THREE.PlaneGeometry(120, 120), std('#ffffff', { map: carpet, roughness: 0.9 }), 0, -7.77, 0, scene, false).rotation.x = -Math.PI / 2;
+// 주변 크레인 기계: 몸체, 어두운 유리창, 빛나는 상단 간판과 버튼 패널
+const cabinet = (x, z, rot, glow) => {
+  const g = new THREE.Group();
+  scene.add(g);
+  g.position.set(x, 0, z);
+  g.rotation.y = rot;
+  add(B(7.3, 16.3, 5.2), std('#2b2740', { roughness: 0.55 }), 0, 0.4, 0, g, false);
+  add(B(6.4, 9.0, 0.1), std('#0d1420', { roughness: 0.1, metalness: 0.3 }), 0, 2.4, 2.62, g, false);
+  add(B(6.8, 1.3, 0.2), new THREE.MeshBasicMaterial({ color: glow }), 0, 7.9, 2.65, g, false);
+  add(B(6.8, 0.12, 0.14), new THREE.MeshBasicMaterial({ color: glow }), 0, -2.3, 2.7, g, false);
+};
+const neon = ['#3fd0c9', '#e0559a', '#f2c14e', '#6f7bff'];
+[-18, -9, 9, 18].forEach((x, i) => cabinet(x, -14, 0, neon[i]));
+[-6, 6].forEach((z, i) => {
+  cabinet(-20, z, Math.PI / 2, neon[(i + 1) % 4]);
+  cabinet(20, z, -Math.PI / 2, neon[(i + 3) % 4]);
+});
 // 조명
 scene.add(new THREE.HemisphereLight('#eafdff', '#777f86', 1.2));
 const key = new THREE.SpotLight('#effaff', 270, 24, 0.78, 0.7, 1.8);
@@ -357,6 +385,10 @@ function onEvent(e) {
   }
   ui();
 }
+function randomOtherPrize() {
+  const i = Math.floor(Math.random() * (PRIZES.length - 1));
+  return i >= S.prize ? i + 1 : i;
+}
 function newPrize(i) {
   S.prize = i;
   S.plays = 0;
@@ -470,7 +502,7 @@ function bind() {
   };
   $('r2').onclick = () => {
     $('help').close();
-    newPrize((S.prize + 1) % PRIZES.length);
+    newPrize(randomOtherPrize());
   };
   $('practice').onclick = () => {
     $('cfg-prize').textContent = currentPrize().name;
@@ -492,7 +524,8 @@ function bind() {
     const issue = practiceGeometryError(readDimensions());
     $('cfg-error').textContent = issue === 'bridge'
       ? '상자의 앞뒤 길이가 봉 간격보다 길어야 두 봉에 걸칠 수 있어요.'
-      : issue === 'range' ? '치수를 각 입력란의 범위 안에서 정수로 입력하세요.' : '';
+      : issue === 'range' ? '치수를 각 입력란의 범위 안에서 정수로 입력하세요.'
+      : issue === 'fit' ? '이 상자는 기계에 안 들어가거나 바깥 봉 틈으로 빠져요. 상자를 키우거나 봉 간격을 줄이세요.' : '';
     return issue;
   }
 
@@ -547,7 +580,7 @@ function bind() {
     ui();
   };
   $('winbox').onclose = () => {
-    newPrize((S.prize + 1) % PRIZES.length);
+    newPrize(randomOtherPrize());
   };
   document.querySelectorAll('[data-x]').forEach((b) => (b.onclick = () => b.closest('dialog').close()));
 }

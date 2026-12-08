@@ -2,13 +2,14 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import {
   POWER, FADE, MIN_GRIP, OPEN_TORQUE, ARM_SPEED, ARM, FRICTION, CRANE, SWAY, PRIZES, DEFAULTS,
-  MAX_POWER_TRIM, MM_PER_UNIT, practiceDefaults, practiceGeometryError, tipWidthMm, TAB, outerGap, OUTER_RISE,
+  MAX_POWER_TRIM, MM_PER_UNIT, practiceDefaults, practiceGeometryError, tipWidthMm, TAB, outerLayout, OUTER_RISE, BAR_R, FIELD_DEPTH,
 } from './tuning.js';
 export { ARM, PRIZES, DEFAULTS };
 export const DT = 1 / 240;
-// z: 기계 안쪽 앞뒤 깊이의 절반(480mm, 가정값). 바깥 봉 양쪽 공간이 어떤 상자보다도 좁도록 줄임
-export const FIELD = { x: 4.2, z: 2.4, home: { x: -3.1, z: 1.3 }, max: { x: 3.0, z: -1.3 }, top: 4.5 };
-export const BAR_R = 0.11;
+// home/max x: 벌린 집게(최대 40°)가 옆 유리에 닿지 않게 벽에서 2.1 띄움
+export const FIELD = { x: 4.2, z: FIELD_DEPTH, home: { x: -2.1, z: 1.3 }, max: { x: 2.1, z: -1.3 }, top: 5.75 };
+// top: 오므린 집게 끝팁이 바깥 봉에 세워진 가장 긴 상자(dino 300mm) 위로 지나가는 높이
+export { BAR_R };
 export const BRIDGE = { sleeveEnd: 2.3 };
 const CHUTE_ENTRY_Y = -BAR_R;
 const TIP_R = 0.03; // 끝팁 두께의 절반 = 모서리 둥글기
@@ -165,7 +166,7 @@ export class Sim {
   }
   bridgeLayout() {
     const halfSpan = this.barGap() / 2 + BAR_R;
-    return { halfSpan, outerZ: halfSpan + 2 * BAR_R + outerGap(this.prize, FIELD.z - halfSpan - 3 * BAR_R), outerY: OUTER_RISE };
+    return { halfSpan, outerZ: outerLayout(halfSpan).outerZ, outerY: OUTER_RISE };
   }
   // assist: 직원이 뒤쪽을 봉 사이로 떨어뜨리기 직전까지 앞으로 당겨 놓음
   place(assist = false) {
@@ -239,7 +240,7 @@ export class Sim {
         this.armTarget = open;
         this.armMax = OPEN_TORQUE;
         if (this.t > 0.9) {
-          this.yaw0 = ((Math.random() * 2 - 1) * SWAY.YAW_ERR * Math.PI) / 180;
+          this.yaw0 = (((this.prize.yawBias ?? SWAY.YAW_BIAS) + (Math.random() * 2 - 1) * SWAY.YAW_ERR) * Math.PI) / 180;
           this.go('descend');
         }
         break;

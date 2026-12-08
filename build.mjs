@@ -16,7 +16,7 @@ await html();
 const options = {
   entryPoints: ['src/main.js'],
   bundle: true,
-  loader: { '.glb': 'binary' },
+  loader: { '.glb': 'binary', '.webp': 'dataurl' },
   format: 'iife',
   charset: 'utf8',
   outfile: `${out}/app.js`,
